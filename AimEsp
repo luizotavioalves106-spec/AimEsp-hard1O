@@ -1,0 +1,171 @@
+-- ====================================================================
+-- SCRIPT: AimEsp hard10 (Menu Inicial + Aimbot & ESP Integrados)
+-- ====================================================================
+
+local LMG2L = {};
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- 1. Interface de Seleção de Idioma (Sua UI Customizada)
+LMG2L["ScreenGui_1"] = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"));
+LMG2L["ScreenGui_1"]["ZIndexBehavior"] = Enum.ZIndexBehavior.Sibling;
+
+local Frame = Instance.new("Frame", LMG2L["ScreenGui_1"]);
+Frame["BorderSizePixel"] = 0;
+Frame["BackgroundColor3"] = Color3.fromRGB(0, 0, 0);
+Frame["Size"] = UDim2.new(0.29175, 0, 0.44076, 0);
+Frame["Position"] = UDim2.new(0.35995, 0, 0.2465, 0);
+
+local ImageLabel = Instance.new("ImageLabel", Frame);
+ImageLabel["BorderSizePixel"] = 0;
+ImageLabel["Image"] = [[rbxassetid://93857292882982]];
+ImageLabel["Size"] = UDim2.new(1, 0, 1.00365, 0);
+
+Instance.new("UICorner", ImageLabel)
+Instance.new("UICorner", Frame)
+
+local UIStroke = Instance.new("UIStroke", Frame);
+UIStroke["ApplyStrokeMode"] = Enum.ApplyStrokeMode.Border;
+UIStroke["Thickness"] = 10;
+
+local Aspect = Instance.new("UIAspectRatioConstraint", Frame);
+Aspect["AspectRatio"] = 1.51095;
+
+local TextLabel8 = Instance.new("TextLabel", Frame);
+TextLabel8["TextWrapped"] = true;
+TextLabel8["TextScaled"] = true;
+TextLabel8["BackgroundTransparency"] = 1;
+TextLabel8["Size"] = UDim2.new(0.72464, 0, 0.13139, 0);
+TextLabel8["Text"] = [[SELECIONE A VERSÃO DO AimEsp hard10!]];
+TextLabel8["Position"] = UDim2.new(0.14976, 0, 0.46715, 0);
+
+local PortuguesBtn = Instance.new("TextButton", Frame);
+PortuguesBtn["TextWrapped"] = true;
+PortuguesBtn["TextScaled"] = true;
+PortuguesBtn["TextColor3"] = Color3.fromRGB(255, 0, 0);
+PortuguesBtn["BackgroundColor3"] = Color3.fromRGB(59, 59, 59);
+PortuguesBtn["Size"] = UDim2.new(0.86957, 0, 0.11679, 0);
+PortuguesBtn["Text"] = [[PORTUGUÊS - BR]];
+PortuguesBtn["Position"] = UDim2.new(0.08696, 0, 0.67883, 0);
+Instance.new("UICorner", PortuguesBtn)
+
+local InglesBtn = Instance.new("TextButton", PortuguesBtn);
+InglesBtn["TextWrapped"] = true;
+InglesBtn["TextScaled"] = true;
+InglesBtn["TextColor3"] = Color3.fromRGB(255, 0, 0);
+InglesBtn["BackgroundColor3"] = Color3.fromRGB(59, 59, 59);
+InglesBtn["Size"] = UDim2.new(1, 0, 1, 0);
+InglesBtn["Text"] = [[INGLÊS]];
+InglesBtn["Position"] = UDim2.new(0, 0, 1.3125, 0);
+Instance.new("UICorner", InglesBtn)
+
+local FecharBtn = Instance.new("TextButton", Frame);
+FecharBtn["TextWrapped"] = true;
+FecharBtn["TextScaled"] = true;
+FecharBtn["BackgroundColor3"] = Color3.fromRGB(255, 0, 0);
+FecharBtn["Size"] = UDim2.new(0.08213, 0, 0.12409, 0);
+FecharBtn["Text"] = [[X]];
+FecharBtn["Position"] = UDim2.new(0.89855, 0, 0.0219, 0);
+Instance.new("UICorner", FecharBtn)
+
+-- ====================================================================
+-- FUNÇÃO PARA INICIAR O CHEAT (RAYFIELD + AIMBOT + ESP)
+-- ====================================================================
+local function IniciarCheat()
+    -- Fecha a tela de seleção de idiomas
+    LMG2L["ScreenGui_1"]:Destroy()
+
+    -- Inicializa o Rayfield Hub
+    local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+    local Window = Rayfield:CreateWindow({
+       Name = "AimEsp hard10",
+       LoadingTitle = "A carregar o Menu...",
+       LoadingSubtitle = "por Parceiro de Programação",
+       ConfigurationSaving = { Enabled = false },
+       KeySystem = false
+    })
+
+    -- Variáveis de controle do Aimbot e ESP
+    local aimbotAtivo, mirarCabeca, atravessarParedes = false, false, false
+    local fovAimbot = 90
+    local corFov = Color3.fromRGB(255, 0, 0)
+    local espCaixas, espLinhas = false, false
+    local corESP = Color3.fromRGB(0, 255, 255)
+
+    -- Desenho do círculo FOV
+    local FOVCircle = Drawing.new("Circle")
+    FOVCircle.Visible = false; FOVCircle.Thickness = 1.5; FOVCircle.Color = corFov; FOVCircle.Radius = fovAimbot; FOVCircle.NumSides = 64
+
+    local cacheESP = {}
+    local function criarESP(j)
+       if cacheESP[j] then return end
+       local c = Drawing.new("Square"); c.Visible = false; c.Color = corESP; c.Thickness = 1.5
+       local l = Drawing.new("Line"); l.Visible = false; l.Color = corESP; l.Thickness = 1.5
+       cacheESP[j] = {Caixa = c, Linha = l}
+    end
+    local function removerESP(j) if cacheESP[j] then cacheESP[j].Caixa:Remove(); cacheESP[j].Linha:Remove(); cacheESP[j] = nil end end
+
+    for _, j in pairs(Players:GetPlayers()) do if j ~= LocalPlayer then criarESP(j) end end
+    Players.PlayerAdded:Connect(criarESP)
+    Players.PlayerRemoving:Connect(removerESP)
+
+    -- Abas do Menu
+    local VisualTab = Window:CreateTab("Visual (ESP)", 4483362458)
+    VisualTab:CreateToggle({Name = "Ativar Caixas", CurrentValue = false, Callback = function(v) espCaixas = v end})
+    VisualTab:CreateToggle({Name = "Ativar Linhas", CurrentValue = false, Callback = function(v) espLinhas = v end})
+    VisualTab:CreateColorPicker({Name = "Cor do ESP", Color = corESP, Callback = function(v) corESP = v for _, d in pairs(cacheESP) do d.Caixa.Color = v; d.Linha.Color = v end end})
+
+    local AimbotTab = Window:CreateTab("Aimbot", 4483362458)
+    AimbotTab:CreateToggle({Name = "Ativar Aimbot", CurrentValue = false, Callback = function(v) aimbotAtivo = v; FOVCircle.Visible = v end})
+    AimbotTab:CreateToggle({Name = "Mirar na Cabeça", CurrentValue = false, Callback = function(v) mirarCabeca = v end})
+    AimbotTab:CreateSlider({Name = "FOV do Aimbot", Range = {0, 300}, Increment = 1, CurrentValue = 90, Callback = function(v) fovAimbot = v; FOVCircle.Radius = v end})
+    AimbotTab:CreateColorPicker({Name = "Cor do FOV", Color = corFov, Callback = function(v) corFov = v; FOVCircle.Color = v end})
+    AimbotTab:CreateToggle({Name = "Atravessar Paredes", CurrentValue = false, Callback = function(v) atravessarParedes = v end})
+
+    -- Loops de física
+    RunService.RenderStepped:Connect(function()
+       local mousePos = UserInputService:GetMouseLocation()
+       FOVCircle.Position = mousePos
+
+       if aimbotAtivo then
+          local menorDist = fovAimbot
+          local alvo = nil
+          for _, j in pairs(Players:GetPlayers()) do
+             if j ~= LocalPlayer and j.Character and j.Character:FindFirstChild("HumanoidRootPart") and j.Team ~= LocalPlayer.Team then
+                local char = j.Character
+                local p = mirarCabeca and char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+                if p and (atravessarParedes or #Camera:GetPartsObscuringTarget({p.Position}, char:GetDescendants()) == 0) then
+                   local tPos, naTela = Camera:WorldToViewportPoint(p.Position)
+                   if naTela then
+                      local dist = (Vector2.new(tPos.X, tPos.Y) - mousePos).Magnitude
+                      if dist < menorDist then menorDist = dist; alvo = p end
+                   end
+                end
+             end
+          end
+          if alvo then Camera.CFrame = CFrame.new(Camera.CFrame.Position, alvo.Position) end
+       end
+
+       for j, d in pairs(cacheESP) do
+          local char = j.Character
+          local root = char and char:FindFirstChild("HumanoidRootPart")
+          local hum = char and char:FindFirstChildOfClass("Humanoid")
+          if char and root and hum and hum.Health > 0 and j.Team ~= LocalPlayer.Team then
+             local rPos, naTela = Camera:WorldToViewportPoint(root.Position)
+             if naTela then
+                local esc = 2000 / rPos.Z
+                if espCaixas then d.Caixa.Size = Vector2.new(2.5*esc, 4.5*esc); d.Caixa.Position = Vector2.new(rPos.X - d.Caixa.Size.X/2, rPos.Y - d.Caixa.Size.Y/2); d.Caixa.Visible = true else d.Caixa.Visible = false end
+                if espLinhas then d.Linha.From = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y); d.Linha.To = Vector2.new(rPos.X, rPos.Y); d.Linha.Visible = true else d.Linha.Visible = false end
+             else d.Caixa.Visible = false; d.Linha.Visible = false end
+          else d.Caixa.Visible = false; d.Linha.Visible = false end
+       end
+    end)
+end
+
+-- Configuração dos Cliques do Menu de Idiomas
+PortuguesBtn.MouseButton1Click:Connect(IniciarCheat)
+InglesBtn.MouseButton1Click:Connect(IniciarCheat)
+FecharBtn.MouseButton1Click:Connect(function() LMG2L["ScreenGui_1"]:Destroy() end)
